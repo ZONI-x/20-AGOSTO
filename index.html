@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un jardín para recordarte lo increíble que eres 🌸</title>
+
+<!-- ============================================================
+     TIPOGRAFÍAS: puedes cambiarlas por otras de Google Fonts
+     (https://fonts.google.com). "Playfair Display" = títulos,
+     "Quicksand" = texto normal.
+============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       CAPA DE FONDO: cielo, estrellas y partículas.
+       Se genera dinámicamente desde script.js, aquí solo
+       dejamos los contenedores vacíos.
+  ============================================================ -->
+  <div id="sky"></div>
+  <div id="stars-layer" aria-hidden="true"></div>
+  <div id="particles-layer" aria-hidden="true"></div>
+  <div id="fireflies-layer" aria-hidden="true"></div>
+  <div id="butterflies-layer" aria-hidden="true"></div>
+  <div id="hearts-layer" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       ESCENA 1: INTRODUCCIÓN
+       ✏️ Puedes editar aquí el título y subtítulo de bienvenida.
+  ============================================================ -->
+  <main id="app">
+
+    <section id="intro-scene" class="scene is-active">
+      <div class="intro-card">
+        <p class="eyebrow">🌸 un jardín para recordarte lo increíble que eres 🌸</p>
+        <h1 class="intro-title">Este jardín es para ti,<br> mi niña ❤️</h1>
+        <p class="intro-subtitle">Quiero recordarte lo increíble, fuerte y capaz que eres.</p>
+        <button id="start-btn" class="btn btn-primary">
+          <span>Comenzar</span> 🌱
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ESCENA 2: EL JARDÍN INTERACTIVO
+         Las 7 semillas se generan automáticamente desde el arreglo
+         "flowers" que está en script.js — ahí puedes editar los
+         mensajes, emojis y títulos de cada flor.
+    ============================================================ -->
+    <section id="garden-scene" class="scene">
+
+      <header class="garden-header">
+        <h2>Planta una semilla y descubre su mensaje 🌷</h2>
+        <p>Toca cada semilla para verla florecer.</p>
+        <div id="progress-track" aria-hidden="true">
+          <div id="progress-fill"></div>
+        </div>
+        <p id="progress-label">0 / 7 flores</p>
+      </header>
+
+      <!-- Aquí se insertan las 7 macetas/semillas por JavaScript -->
+      <div id="garden-bed"></div>
+
+    </section>
+
+    <!-- ============================================================
+         ESCENA 3: EL JARDÍN EN PLENA FLORACIÓN (final)
+         ✏️ Puedes editar el poema final aquí abajo.
+    ============================================================ -->
+    <section id="finale-scene" class="scene">
+      <div class="finale-content">
+        <div class="big-flower" aria-hidden="true">🌸</div>
+        <h2 class="finale-title">RECUERDA QUIÉN ERES ❤️</h2>
+
+        <div id="finale-poem" class="finale-poem">
+          <p class="poem-line">Eres fuerte.</p>
+          <p class="poem-line">Eres capaz.</p>
+          <p class="poem-line">Eres valiente.</p>
+          <p class="poem-line">Tienes sueños.</p>
+          <p class="poem-line">Tienes muchísimo por delante.</p>
+        </div>
+
+        <p class="finale-reminder poem-line">Y si algún día olvidas lo increíble que eres,<br>vuelve a este jardín.</p>
+
+        <p class="finale-final poem-line">Yo creo en ti. Ahora quiero que tú también creas en ti. ❤️</p>
+
+        <button id="replay-btn" class="btn btn-secondary poem-line">Recorrer el jardín otra vez 🌿</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       MODAL: mensaje de cada flor al crecer.
+       El contenido (emoji, título, texto) se rellena por JS.
+  ============================================================ -->
+  <div id="message-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div id="modal-emoji" class="modal-emoji">🌷</div>
+      <h3 id="modal-title"></h3>
+      <p id="modal-text"></p>
+      <button id="modal-close" class="btn btn-primary">Continuar</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

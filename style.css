@@ -1,0 +1,584 @@
+/* ================================================================
+   VARIABLES DE DISEÑO
+   ✏️ Este es el lugar más fácil para cambiar los colores de toda
+   la página. Cambia los valores hexadecimales y todo se actualiza.
+================================================================= */
+:root {
+  /* Cielo de atardecer -> noche */
+  --sky-top:    #1a1035;
+  --sky-mid:    #3a1f4d;
+  --sky-low:    #5b2a4a;
+  --sky-glow:   #a8456b;
+
+  /* Acentos */
+  --gold:       #f4c95d;
+  --pink:       #f7a8c4;
+  --rose:       #e88ca0;
+  --leaf:       #7fb87f;
+  --leaf-dark:  #4f8f5b;
+
+  /* Texto */
+  --text-light: #fdf6f0;
+  --text-soft:  #e8d9e8cc;
+
+  /* Tipografías */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Quicksand', 'Poppins', sans-serif;
+
+  /* Tiempos de animación (en segundos) — ajusta la "sensación" general */
+  --t-fast: 0.3s;
+  --t-med: 0.6s;
+  --t-slow: 1.2s;
+}
+
+/* ================================================================
+   BASE
+================================================================= */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text-light);
+  overflow-x: hidden;
+  background: var(--sky-top);
+}
+
+body {
+  min-height: 100dvh;
+  position: relative;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0;
+}
+
+p { margin: 0; }
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+}
+
+/* ================================================================
+   FONDO: cielo con degradado de atardecer a noche
+   ✏️ Cambia los colores en :root (--sky-top / --sky-mid / etc.)
+================================================================= */
+#sky {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: linear-gradient(180deg,
+    var(--sky-top) 0%,
+    var(--sky-mid) 45%,
+    var(--sky-low) 75%,
+    var(--sky-glow) 100%);
+}
+
+/* Resplandor sutil tipo "horizonte" al fondo */
+#sky::after {
+  content: "";
+  position: absolute;
+  bottom: -10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140%;
+  height: 40%;
+  background: radial-gradient(ellipse at center, rgba(244, 201, 93, 0.25), transparent 70%);
+  filter: blur(10px);
+}
+
+#stars-layer, #particles-layer, #fireflies-layer, #butterflies-layer, #hearts-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#hearts-layer { z-index: 5; } /* los corazones flotan por encima del jardín */
+#butterflies-layer { z-index: 4; }
+#fireflies-layer { z-index: 3; }
+
+/* Estrella individual (generada por JS) */
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.6;
+  animation: twinkle linear infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* Partícula brillante flotando lentamente */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247,168,196,0.9) 0%, rgba(247,168,196,0) 70%);
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: 0.8; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-110vh) translateX(var(--drift, 20px)); opacity: 0; }
+}
+
+/* Luciérnagas del final */
+.firefly {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px 3px rgba(244, 201, 93, 0.8);
+  animation: firefly-move ease-in-out infinite;
+}
+
+@keyframes firefly-move {
+  0%   { transform: translate(0,0); opacity: 0.3; }
+  25%  { transform: translate(30px,-25px); opacity: 1; }
+  50%  { transform: translate(-15px,-45px); opacity: 0.5; }
+  75%  { transform: translate(-35px,-10px); opacity: 1; }
+  100% { transform: translate(0,0); opacity: 0.3; }
+}
+
+/* Mariposas del final */
+.butterfly {
+  position: absolute;
+  font-size: 1.4rem;
+  animation: butterfly-flight ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(255,255,255,0.4));
+}
+
+@keyframes butterfly-flight {
+  0%   { transform: translate(0,0) rotate(0deg); }
+  25%  { transform: translate(40px,-30px) rotate(8deg); }
+  50%  { transform: translate(80px,10px) rotate(-6deg); }
+  75%  { transform: translate(40px,40px) rotate(6deg); }
+  100% { transform: translate(0,0) rotate(0deg); }
+}
+
+/* Corazones flotantes del final */
+.heart {
+  position: absolute;
+  bottom: -5%;
+  font-size: 1.2rem;
+  animation: heart-rise linear forwards;
+  opacity: 0.9;
+}
+
+@keyframes heart-rise {
+  0%   { transform: translateY(0) scale(0.8); opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translateY(-115vh) scale(1.1); opacity: 0; }
+}
+
+/* ================================================================
+   ESCENAS (secciones que se muestran/ocultan)
+================================================================= */
+#app {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+.scene {
+  display: none;
+  min-height: 100dvh;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 6vh 5vw;
+  text-align: center;
+}
+
+.scene.is-active {
+  display: flex;
+  animation: sceneFadeIn var(--t-slow) ease both;
+}
+
+@keyframes sceneFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------- Escena 1: Intro ---------------- */
+.intro-card {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  animation: gentleFloat 6s ease-in-out infinite;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.eyebrow {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--pink);
+  font-weight: 600;
+}
+
+.intro-title {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.25;
+  color: var(--text-light);
+  text-shadow: 0 0 30px rgba(247,168,196,0.35);
+}
+
+.intro-subtitle {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--text-soft);
+  max-width: 480px;
+}
+
+/* ---------------- Botones ---------------- */
+.btn {
+  padding: 0.9rem 2.2rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  transition: transform var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink), var(--gold));
+  color: #3a1f2d;
+  box-shadow: 0 8px 24px rgba(244, 201, 93, 0.35);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 12px 30px rgba(244, 201, 93, 0.5);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-light);
+  border: 1.5px solid var(--pink);
+}
+
+.btn-secondary:hover {
+  background: rgba(247,168,196,0.15);
+  transform: translateY(-2px);
+}
+
+/* ---------------- Escena 2: Jardín ---------------- */
+.garden-header {
+  max-width: 620px;
+  margin-bottom: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.garden-header h2 {
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+}
+
+.garden-header p {
+  color: var(--text-soft);
+}
+
+#progress-track {
+  width: min(320px, 70vw);
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.15);
+  margin-top: 0.6rem;
+  overflow: hidden;
+}
+
+#progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--pink), var(--gold));
+  transition: width var(--t-med) ease;
+}
+
+#progress-label {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+#garden-bed {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(1rem, 3vw, 2.6rem);
+  max-width: 1000px;
+  padding-bottom: 2rem;
+}
+
+/* Cada "maceta" / planta individual */
+.plant {
+  position: relative;
+  width: 110px;
+  height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* Montículo de tierra bajo cada planta */
+.plant::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 70px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(90,60,40,0.55), transparent 75%);
+}
+
+.seed-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  border: 1.5px dashed var(--pink);
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--t-fast) ease, background var(--t-fast) ease;
+  animation: seedPulse 2.4s ease-in-out infinite;
+}
+
+.seed-btn:hover {
+  transform: scale(1.12);
+  background: rgba(247,168,196,0.18);
+}
+
+@keyframes seedPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(247,168,196,0.35); }
+  50% { box-shadow: 0 0 0 10px rgba(247,168,196,0); }
+}
+
+/* Tallo: crece de 0 a su altura final con transición */
+.stem {
+  width: 5px;
+  height: 0;
+  background: linear-gradient(180deg, var(--leaf), var(--leaf-dark));
+  border-radius: 4px;
+  transition: height 1.1s cubic-bezier(.25,.8,.35,1);
+}
+
+.plant.is-planted .stem {
+  height: 90px;
+}
+
+/* La flor aparece encima del tallo con un "bloom" */
+.flower {
+  font-size: 2.6rem;
+  opacity: 0;
+  transform: scale(0.2) rotate(-15deg);
+  transition: opacity var(--t-med) ease, transform var(--t-med) cubic-bezier(.34,1.56,.64,1);
+  filter: drop-shadow(0 0 10px rgba(244,201,93,0.45));
+}
+
+.plant.is-bloomed .flower {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.plant.is-planted .seed-btn {
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+/* leve balanceo continuo una vez florecida */
+.plant.is-bloomed .flower {
+  animation: sway 4s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+/* Chispitas de brillo al florecer (generadas por JS) */
+.sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  pointer-events: none;
+  animation: sparkleOut 0.9s ease-out forwards;
+}
+
+@keyframes sparkleOut {
+  0%   { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--sx), var(--sy)) scale(0); opacity: 0; }
+}
+
+/* ---------------- Escena 3: Final ---------------- */
+.finale-content {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.big-flower {
+  font-size: clamp(4rem, 12vw, 7rem);
+  filter: drop-shadow(0 0 30px rgba(244,201,93,0.55));
+  animation: bigBloom 1.4s cubic-bezier(.34,1.56,.64,1) both, sway 6s ease-in-out infinite 1.4s;
+}
+
+@keyframes bigBloom {
+  from { transform: scale(0) rotate(-25deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.finale-title {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(244,201,93,0.4);
+  margin-top: 0.5rem;
+}
+
+.finale-poem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: clamp(1.1rem, 2.6vw, 1.4rem);
+  margin-top: 0.6rem;
+}
+
+.finale-reminder {
+  color: var(--text-soft);
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+  margin-top: 1rem;
+  line-height: 1.6;
+}
+
+.finale-final {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.2rem, 2.8vw, 1.5rem);
+  color: var(--pink);
+  margin-top: 1.2rem;
+}
+
+#replay-btn { margin-top: 1.6rem; }
+
+/* Líneas del poema: aparecen una por una (JS agrega .is-visible) */
+.poem-line {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.poem-line.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================================================================
+   MODAL DE MENSAJES
+================================================================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 5, 20, 0.65);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-med) ease;
+  padding: 5vw;
+}
+
+.modal-overlay.is-open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-card {
+  background: linear-gradient(160deg, #2c1b3d, #3d2149);
+  border: 1px solid rgba(247,168,196,0.25);
+  border-radius: 22px;
+  padding: 2.4rem 2rem;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  transform: scale(0.85) translateY(20px);
+  transition: transform var(--t-med) cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.modal-overlay.is-open .modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.modal-emoji {
+  font-size: 3rem;
+  filter: drop-shadow(0 0 12px rgba(244,201,93,0.5));
+}
+
+.modal-card h3 {
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+
+.modal-card p {
+  color: var(--text-soft);
+  line-height: 1.6;
+  font-size: 1.02rem;
+}
+
+.modal-card .btn { margin-top: 0.6rem; }
+
+/* ================================================================
+   RESPONSIVE: celular
+================================================================= */
+@media (max-width: 480px) {
+  .plant { width: 84px; height: 160px; }
+  .flower { font-size: 2.1rem; }
+  .seed-btn { width: 50px; height: 50px; font-size: 1.3rem; }
+  #garden-bed { gap: 0.8rem; }
+  .modal-card { padding: 2rem 1.4rem; }
+}
+
+/* ================================================================
+   ACCESIBILIDAD: respeta si el usuario prefiere menos animación
+================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
